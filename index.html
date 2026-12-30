@@ -273,8 +273,60 @@
     #diary-modal {
       transition: opacity 0.45s ease;
     }
+
+    /* Dreamy Diary Popup Styling */
     #diary-card {
-      transition: transform 0.45s ease, opacity 0.45s ease;
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 226, 214, 0.72) 0%, transparent 55%),
+        radial-gradient(circle at 86% 88%, rgba(232, 216, 245, 0.65) 0%, transparent 55%),
+        #fffaf4;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 28px 65px -16px rgba(18, 10, 32, 0.65),
+        0 0 42px -6px rgba(255, 212, 196, 0.35),
+        inset 0 0 0 1px rgba(140, 107, 82, 0.14);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .diary-inner-frame {
+      border: 1px dashed rgba(140, 107, 82, 0.28);
+      border-radius: 1.25rem;
+      padding: 1.5rem 1.35rem 1.35rem;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    @keyframes stickerFloat {
+      0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+      50%      { transform: translateY(-6px) rotate(calc(var(--rot, 0deg) + 4deg)); }
+    }
+
+    @keyframes hugPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.1); }
+    }
+
+    .dream-sticker {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 4px 10px rgba(43, 39, 35, 0.15));
+      animation: stickerFloat 4.2s ease-in-out infinite;
+    }
+
+    .hug-center-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 68px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #fff1eb 0%, #f5e6ef 100%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 24px -8px rgba(140, 107, 82, 0.35);
+      font-size: 2rem;
+      margin: 0 auto 0.75rem;
+      animation: hugPulse 3.2s ease-in-out infinite;
     }
 
     ::-webkit-scrollbar { width: 6px; }
@@ -414,7 +466,7 @@
             </button>
           </div>
           <p id="diary-pass-error" class="hidden mt-3 text-xs text-[#ffd1c7] leading-relaxed" role="alert">
-            Not quite that one,take your time and try again 🤍
+            Not quite that one… take your time and try again 🤍
           </p>
         </div>
       </div>
@@ -438,19 +490,32 @@
     </section>
   </main>
 
-  <!-- Diary Popup (Shows automatically after main unlock) -->
-  <div id="diary-modal" class="hidden opacity-0 fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div id="diary-card" class="w-full max-w-md bg-[#fbf8f3] border border-white/30 rounded-3xl p-6 sm:p-8 shadow-2xl transform translate-y-3 opacity-0">
-      <div class="flex items-center justify-between pb-3 mb-5 border-b border-[#4a4137]/12">
-        <span class="font-diary italic text-2xl text-[#2b2723]">Diary</span>
-        <button id="close-diary-btn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-[#efe7da] text-[#4a4137] hover:bg-[#e5dac8] cursor-pointer">
+  <!-- Dreamy Diary Popup (Shows automatically after main unlock) -->
+  <div id="diary-modal" class="hidden opacity-0 fixed inset-0 z-40 bg-[#120d1d]/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="diary-card" class="w-full max-w-sm rounded-[2rem] p-3.5 transform translate-y-3 opacity-0">
+      <!-- Floating Cute Stickers -->
+      <span class="dream-sticker text-2xl -top-4 -left-3" style="--rot: -14deg; animation-delay: 0s;">🌙</span>
+      <span class="dream-sticker text-xl -top-3 right-6" style="--rot: 12deg; animation-delay: 0.7s;">✨</span>
+      <span class="dream-sticker text-2xl -bottom-3 -right-2" style="--rot: 10deg; animation-delay: 1.2s;">💌</span>
+      <span class="dream-sticker text-lg bottom-8 -left-3" style="--rot: -10deg; animation-delay: 0.4s;">🤍</span>
+
+      <div class="diary-inner-frame text-center relative">
+        <button id="close-diary-btn" type="button"
+          class="absolute top-3 right-3 text-[11px] px-2.5 py-1 rounded-full bg-[#f3eae0] text-[#685a4c] hover:bg-[#e8dbcc] transition cursor-pointer">
           Close
         </button>
-      </div>
 
-      <div class="text-right">
-        <button id="open-diary-btn" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#4a4137] text-[#fbf8f3] text-xs font-medium hover:bg-[#2b2723] cursor-pointer">
-          Continue to Diary
+        <div class="hug-center-badge" aria-hidden="true">🫂</div>
+
+        <span class="block text-[10px] uppercase tracking-[0.22em] text-[#9b7a61] mb-1">A quiet page</span>
+        <h2 class="font-diary italic text-3xl text-[#2b2723] mb-2">Diary</h2>
+        <p class="font-diary italic text-[15px] text-[#6b5e52] mb-6 leading-relaxed">
+          Kept gently behind stars and silence.
+        </p>
+
+        <button id="open-diary-btn" type="button"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#4a3b34] via-[#6b4f4a] to-[#4a3b34] text-[#fffaf4] text-xs font-medium tracking-wide shadow-[0_10px_24px_-8px_rgba(74,59,52,0.55)] hover:opacity-95 transition cursor-pointer">
+          Continue to Diary 🤍
         </button>
       </div>
     </div>
@@ -709,9 +774,9 @@
       let emailCooldown = false;
 
       const SWEET_WRONG_MSGS = [
-        'Not quite that one, muu… take your time and try again 🤍',
+        'Not quite that one… take your time and try again 🤍',
         'Close, but not this one… you know the word, try once more ✨',
-        'Aww, wrong word muu… breathe and try again 🫂'
+        'Wrong word… breathe gently and try again 🫂'
       ];
       let wrongAttemptIdx = 0;
 
