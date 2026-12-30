@@ -271,6 +271,14 @@
       50% { opacity: 0.95; }
     }
 
+    /* Gentle fade-in for Month 1 popup */
+    #month1-modal {
+      transition: opacity 0.45s ease;
+    }
+    #month1-card {
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-thumb {
       background: rgba(122, 92, 71, 0.35);
@@ -289,6 +297,10 @@
       <span>Private Journal</span>
     </div>
     <div class="flex items-center gap-2">
+      <button id="month1-reopen-btn" type="button"
+        class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-[#fbf8f3] hover:bg-white/20 bg-white/10 backdrop-blur-md border border-white/20 transition cursor-pointer">
+        Month 1
+      </button>
       <button id="personal-vault-btn" type="button"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-[#fbf8f3] hover:bg-white/20 bg-white/10 backdrop-blur-md border border-white/20 transition cursor-pointer">
         <span>✦</span>
@@ -379,6 +391,37 @@
       </div>
     </article>
   </main>
+
+  <!-- Month 1 Update Popup (Shows automatically after unlock) -->
+  <div id="month1-modal" class="hidden opacity-0 fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="month1-card" class="w-full max-w-md max-h-[82vh] overflow-y-auto bg-[#fbf8f3] border border-white/30 rounded-3xl p-6 sm:p-8 shadow-2xl transform translate-y-3 opacity-0">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#4a4137]/12">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-[#8c6b52] block mb-0.5">New Entry</span>
+          <span class="font-diary italic text-xl text-[#2b2723]">Month 1</span>
+        </div>
+        <button id="close-month1-btn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-[#efe7da] text-[#4a4137] hover:bg-[#e5dac8] cursor-pointer">
+          Close
+        </button>
+      </div>
+
+      <!-- EDIT YOUR MONTH 1 THOUGHTS INSIDE HERE -->
+      <div class="font-diary text-[17px] leading-[1.82] text-[#1f1c19] space-y-4">
+        <p>
+          It’s been one month now… Write whatever you went through this month right here.
+        </p>
+        <p>
+          You can add more paragraphs like this if you want.
+        </p>
+      </div>
+
+      <div class="mt-6 pt-3 border-t border-[#4a4137]/10 text-right">
+        <button id="read-letter-btn" type="button" class="px-4 py-2 rounded-xl bg-[#4a4137] text-[#fbf8f3] text-xs font-medium hover:bg-[#2b2723] cursor-pointer">
+          Continue to letter
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Private Personal Logs Modal -->
   <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -574,6 +617,13 @@
       const slideA = document.getElementById('wm-slide-a');
       const slideB = document.getElementById('wm-slide-b');
 
+      // Month 1 Popup elements
+      const month1Modal = document.getElementById('month1-modal');
+      const month1Card = document.getElementById('month1-card');
+      const month1ReopenBtn = document.getElementById('month1-reopen-btn');
+      const closeMonth1Btn = document.getElementById('close-month1-btn');
+      const readLetterBtn = document.getElementById('read-letter-btn');
+
       const cheekNeedBtn = document.getElementById('cheek-need-btn');
       const speechBubble = document.getElementById('speech-bubble');
       const DEFAULT_SPEECH_TEXT = '“Sorry for all..Nijamave una vanatha vida heighta pudikum bubyeee”';
@@ -601,6 +651,29 @@
       let timer = null;
       let writeQueue = Promise.resolve();
       let emailCooldown = false;
+
+      function openMonth1Modal() {
+        month1Modal.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          month1Modal.classList.remove('opacity-0');
+          month1Card.classList.remove('translate-y-3', 'opacity-0');
+        });
+      }
+
+      function closeMonth1Modal() {
+        month1Modal.classList.add('opacity-0');
+        month1Card.classList.add('translate-y-3', 'opacity-0');
+        setTimeout(() => {
+          month1Modal.classList.add('hidden');
+        }, 350);
+      }
+
+      month1ReopenBtn.addEventListener('click', openMonth1Modal);
+      closeMonth1Btn.addEventListener('click', closeMonth1Modal);
+      readLetterBtn.addEventListener('click', closeMonth1Modal);
+      month1Modal.addEventListener('click', (e) => {
+        if (e.target === month1Modal) closeMonth1Modal();
+      });
 
       function getISTTimestamp() {
         return new Date().toLocaleString('en-IN', {
@@ -829,22 +902,29 @@
           letterView.classList.remove('hidden');
           lockNowBtn.classList.remove('hidden');
           lockNowBtn.classList.add('inline-flex');
+          month1ReopenBtn.classList.remove('hidden');
+          month1ReopenBtn.classList.add('inline-flex');
           startSlideshow();
           requestAnimationFrame(() => {
             letterView.classList.remove('fade-hidden');
             letterView.classList.add('fade-visible');
           });
+          // Automatically pop up Month 1 right after unlock
+          setTimeout(openMonth1Modal, 700);
         }, 280);
       }
 
       function lockLetter() {
         stopSlideshow();
+        closeMonth1Modal();
         letterView.classList.remove('fade-visible');
         letterView.classList.add('fade-hidden');
         setTimeout(() => {
           letterView.classList.add('hidden');
           lockNowBtn.classList.add('hidden');
           lockNowBtn.classList.remove('inline-flex');
+          month1ReopenBtn.classList.add('hidden');
+          month1ReopenBtn.classList.remove('inline-flex');
           passwordGate.classList.remove('hidden');
           requestAnimationFrame(() => {
             passwordGate.classList.remove('fade-hidden');
